@@ -21,6 +21,12 @@ int main() {
                                              infini::rt::DataType::kFloat32,
                                              device, explicit_strides};
 
+  std::int64_t coordinates[]{0, 1};
+  const auto sparse = infini::rt::SparseTensorView::Coo(
+      {coordinates, {2, 1}, infini::rt::DataType::kInt64, device},
+      {data.data(), {1}, infini::rt::DataType::kFloat32, device}, {2, 2});
+  if (!sparse || !sparse->coo() || sparse->nnz() != 1) return 1;
+
   if (device.ToString() != "cpu:0") {
     return 1;
   }

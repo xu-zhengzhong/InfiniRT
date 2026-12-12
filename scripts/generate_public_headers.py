@@ -161,6 +161,7 @@ def _write_detail_headers(include_root, source_root, devices):
         "hash.h",
         "runtime.h",
         "tensor_view.h",
+        "sparse_tensor_view.h",
     }
 
     for device in devices:
@@ -214,6 +215,7 @@ enum class StreamCaptureMode {
         f"#include {_detail_include('hash.h')}",
         f"#include {_detail_include('runtime.h')}",
         f"#include {_detail_include('tensor_view.h')}",
+        f"#include {_detail_include('sparse_tensor_view.h')}",
     ]
 
     for device in devices:
