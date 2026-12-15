@@ -78,6 +78,7 @@ INPUT                  = README.md \
                          docs \
                          docs/api \
                          include/infini/rt.h \
+                         include/infini/rt/sparse_tensor_view.h \
                          generated/include/infini/rt/generated.h \
                          src/data_type.h \
                          src/device.h \

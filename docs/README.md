@@ -19,7 +19,8 @@ Start with these pages:
   backends.
 - [Runtime API](api/runtime.md): the runtime namespace and backend dispatch
   model.
-- [Core Types](api/core-types.md): `Device`, `DataType`, and `TensorView`.
+- [Core Types](api/core-types.md) covers `Device`, `DataType`, `TensorView`,
+  `SparseLayout`, and `SparseTensorView`.
 - [Backends](backends.md): supported backend options and API support notes.
 - [Compatibility](compatibility.md): stable API boundary and internal headers.
 - [Contributing](../CONTRIBUTING.md): code style, commit conventions, PR

@@ -39,6 +39,14 @@ function(add_infini_rt_backend_graph_test backend device_type supports_graph_cap
             "INFINI_RT_TEST_SUPPORTS_GRAPH_CAPTURE=${supports_graph_capture}")
 endfunction()
 
+function(add_infini_rt_sparse_device_test backend device_type)
+    set(target "test_${backend}_sparse_tensor_view")
+    add_infini_rt_test(${target} test_sparse_tensor_view_device.cc)
+    target_compile_definitions(${target} PRIVATE
+                               "INFINI_RT_TEST_DEVICE_TYPE=${device_type}")
+    set_tests_properties(${target} PROPERTIES SKIP_RETURN_CODE 77)
+endfunction()
+
 add_infini_rt_test(test_smoke test_smoke.cc)
 
 # The public-header generator runs at configure time (root CMakeLists.txt);
@@ -47,6 +55,7 @@ add_test(NAME test_generate_public_headers
          COMMAND ${Python_EXECUTABLE}
                  ${CMAKE_CURRENT_SOURCE_DIR}/test_generate_public_headers.py)
 add_infini_rt_test(test_core test_core.cc)
+add_infini_rt_test(test_sparse_tensor_view test_sparse_tensor_view.cc)
 add_infini_rt_test(test_device_guard test_device_guard.cc)
 add_infini_rt_test(test_small_vector test_small_vector.cc)
 add_infini_rt_test(test_metadata_view test_metadata_view.cc)
@@ -60,6 +69,7 @@ set(INFINI_RT_TEST_HAS_RUNTIME_BACKEND OFF)
 
 if(WITH_CPU)
     set(INFINI_RT_TEST_HAS_RUNTIME_BACKEND ON)
+    add_infini_rt_sparse_device_test(cpu infini::rt::Device::Type::kCpu)
     add_infini_rt_backend_runtime_test(
         CPU infini::rt::Device::Type::kCpu infini/rt/cpu/runtime_.h
         0 1 0 1 0 1 1 1)
@@ -109,6 +119,7 @@ endif()
 
 if(WITH_METAX)
     set(INFINI_RT_TEST_HAS_RUNTIME_BACKEND ON)
+    add_infini_rt_sparse_device_test(metax infini::rt::Device::Type::kMetax)
     add_infini_rt_backend_runtime_test(
         METAX infini::rt::Device::Type::kMetax
         infini/rt/metax/runtime_.h
@@ -139,6 +150,7 @@ endif()
 
 if(WITH_CAMBRICON)
     set(INFINI_RT_TEST_HAS_RUNTIME_BACKEND ON)
+    add_infini_rt_sparse_device_test(cambricon infini::rt::Device::Type::kCambricon)
     add_infini_rt_backend_runtime_test(
         CAMBRICON infini::rt::Device::Type::kCambricon
         infini/rt/cambricon/runtime_.h

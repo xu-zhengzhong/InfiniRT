@@ -16,6 +16,7 @@ The stable user-facing surface is:
 - `infini::rt::Device`
 - `infini::rt::DataType`
 - `infini::rt::TensorView`
+- `infini::rt::SparseLayout` and `infini::rt::SparseTensorView`
 - `infini::rt::set_runtime_device_type`
 - `infini::rt::runtime_device_type`
 - `infini::rt::runtime` types, dispatching functions, and constants documented in

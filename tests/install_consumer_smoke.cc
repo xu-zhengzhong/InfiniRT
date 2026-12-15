@@ -6,6 +6,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <iostream>
 #include <vector>
 
 int main() {
@@ -43,6 +44,33 @@ int main() {
       explicit_view.size(0) != 2 || explicit_view.stride(0) != 1) {
     return 1;
   }
+
+  using infini::rt::DataType;
+  using infini::rt::SparseLayout;
+  using infini::rt::SparseTensorView;
+  using infini::rt::TensorView;
+  std::int32_t indices[]{0, 1, 2, 3};
+  std::int32_t rows[]{0, 2, 4};
+  const TensorView values{data.data(), {4}, DataType::kFloat32, device};
+  const auto coo = SparseTensorView::Coo(
+      {indices, {1, 4}, DataType::kInt32, device}, values, {6});
+  const auto csr = SparseTensorView::Csr(
+      {rows, {3}, DataType::kInt32, device},
+      {indices, {4}, DataType::kInt32, device}, values, {2, 4});
+  if (!coo || coo->layout() != SparseLayout::kCoo ||
+      coo->shape() != TensorView::Shape{6} || coo->nnz() != 4 ||
+      !coo->indices() || coo->indices()->data() != indices ||
+      coo->values().data() != data.data()) {
+    return 1;
+  }
+  if (!csr || csr->layout() != SparseLayout::kCsr ||
+      csr->shape() != TensorView::Shape{2, 4} || csr->nnz() != 4 ||
+      !csr->crow_indices() || csr->crow_indices()->data() != rows ||
+      !csr->col_indices() || csr->col_indices()->data() != indices ||
+      csr->values().data() != data.data()) {
+    return 1;
+  }
+  std::cout << "Installed COO and CSR views passed.\n";
 
 #if defined(INFINI_RT_CONSUMER_BACKEND_CPU) ||       \
     defined(INFINI_RT_CONSUMER_BACKEND_NVIDIA) ||    \
@@ -97,9 +125,11 @@ int main() {
   int device_count = 0;
   if (runtime::GetDeviceCount(&device_count) != runtime::kSuccess ||
       device_count <= 0) {
+    std::cout << "Installed runtime skipped because no device is available.\n";
     return 0;
   }
   if (runtime::SetDevice(0) != runtime::kSuccess) {
+    std::cout << "Installed runtime skipped because device selection failed.\n";
     return 0;
   }
   int current_device = -1;
@@ -141,6 +171,10 @@ int main() {
   if (runtime::Free(ptr) != runtime::kSuccess) {
     return 1;
   }
+  std::cout
+      << "Installed runtime passed on "
+      << infini::rt::Device{kExpectedDeviceType, current_device}.ToString()
+      << ".\n";
 #endif
 
 #if defined(INFINI_RT_CONSUMER_BACKEND_HYGON)
